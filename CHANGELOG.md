@@ -4,6 +4,19 @@ All notable changes to this repository are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses
 `0.x` versions while the host contract is still settling.
 
+## [0.11.3] - 2026-11-30
+
+### Changed
+
+- **The build column orders sub-issues by dependency, not by scope number.** It
+  said "scope N+1 starts only when N is done", which is serial-by-numbering: a
+  plan may number a dependency root `SCOPE-5`, and every scope carries an
+  explicit `blockedBy` besides. It now names the real rule — a scope starts when
+  every id in its `blockedBy` is done, `wf.parallelBatch` groups the scopes
+  unblocked together, and independent scopes run together only when their
+  `targetFiles` do not overlap. A host whose vendored helper predates
+  `parallelBatch` still has a correct instruction: read `blockedBy` directly.
+
 ## [0.11.2] - 2026-11-16
 
 ### Changed
