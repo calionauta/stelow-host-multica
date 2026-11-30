@@ -71,7 +71,11 @@ tech.
 ## build
 
 Implement the approved scopes. Split into sub-issues per scope when there is
-more than one, and use stages so scope N+1 starts only when N is done. Finish
+more than one. Order them by dependency: a scope starts only when every id in
+its `blockedBy` is done (`wf.parallelBatch` groups the scopes that are
+unblocked together; if the field is absent, read `blockedBy` directly). Run
+independent scopes together only when their `targetFiles` do not overlap —
+otherwise run them in order. Finish
 when every scope is implemented and tested, the branch or PR is on the card, and
 `15-execution-report.md` is attached — `git diff --stat`, the commands you ran,
 what each returned, and the PR link.
