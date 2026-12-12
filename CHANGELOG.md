@@ -4,6 +4,21 @@ All notable changes to this repository are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses
 `0.x` versions while the host contract is still settling.
 
+## [0.11.4] - 2026-12-12
+
+### Fixed
+
+- **The provisioner reads a tree that no longer exists.** `calionauta/stelow`
+  deleted the stage machine in its #142 ("feat!: remove the stage machine, keep
+  the skills", 2026-12-11), and this repository read it at `ref: main`: `sync`
+  stopped at the first fetch (`stages.yaml is not in calionauta/stelow@main`) and
+  `apply` refused with `not at the pinned path: stelow-workflow-orchestrator,
+  stelow-workflow-scope-executor` — 16 of the suite's 145 tests. Both pins
+  (`config/host.json` `stelow.ref`, `stelow.lock.json` `ref`) now name
+  `1c2c0422`, the last commit where those skills and the three model files
+  exist, which is also the commit `bb-plugin-stelow` vendors from: both hosts
+  read one frozen model instead of one reading a tree that is gone.
+
 ## [0.11.3] - 2026-11-30
 
 ### Changed
