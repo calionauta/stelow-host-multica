@@ -241,6 +241,17 @@ class TestCliShape(unittest.TestCase):
 
 
 class TestConfig(unittest.TestCase):
+    def test_a_local_overlay_fills_in_ids_without_touching_rules(self):
+        host = {"stelow": {"repo": "calionauta/stelow", "ref": "abc"},
+                "multica": {"bin": "multica", "runtime_id": "", "model": "m"}}
+        overlay = {"multica": {"runtime_id": "rt-9"}, "agents": {"name_prefix": "mine"}}
+        merged = HOST.merge_overlay(host, overlay)
+        self.assertEqual(merged["multica"], {"bin": "multica", "runtime_id": "rt-9", "model": "m"},
+                         "a section merges, it does not replace the keys it omits")
+        self.assertEqual(merged["stelow"], host["stelow"], "an untouched section is untouched")
+        self.assertEqual(merged["agents"], {"name_prefix": "mine"}, "a new section is taken whole")
+        self.assertEqual(host["multica"]["runtime_id"], "", "the merged copy does not mutate the source")
+
     def test_a_missing_pin_is_refused(self):
         original = HOST.read_json
 

@@ -175,8 +175,22 @@ class Multica:
         self.run(["agent", "skills", "set", agent_id, "--skill-ids", ",".join(skill_ids)])
 
 
+def merge_overlay(host: dict, overlay: dict) -> dict:
+    """Section by section: `host.local.json` fills in ids, never rewrites a rule."""
+    merged = dict(host)
+    for section, values in overlay.items():
+        if isinstance(values, dict) and isinstance(merged.get(section), dict):
+            merged[section] = {**merged[section], **values}
+        else:
+            merged[section] = values
+    return merged
+
+
 def load() -> tuple[dict, dict]:
     host = read_json(ROOT / "config" / "host.json", "config/host.json")
+    local = ROOT / "config" / "host.local.json"
+    if local.exists():
+        host = merge_overlay(host, read_json(local, "config/host.local.json"))
     install = read_json(ROOT / "config" / "install.json", "config/install.json")
     pin = host.get("stelow") or {}
     if not pin.get("repo") or not pin.get("ref"):

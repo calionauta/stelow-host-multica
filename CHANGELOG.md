@@ -4,6 +4,16 @@ All notable changes to this repository are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses
 `0.x` versions while the host contract is still settling.
 
+## [0.12.1] - 2026-12-12
+
+### Fixed
+
+- **`config/host.local.json` was documented but not read.** The 0.12.0 rewrite
+  kept the README's instruction to copy it and dropped the overlay, so a workspace
+  id typed there was ignored in favour of an empty `host.json`. The overlay is back
+  (section by section, never rewriting a rule) with a test, and `.gitignore` no
+  longer lists the cache the tool stopped having.
+
 ## [0.12.0] - 2026-12-12
 
 ### Changed
