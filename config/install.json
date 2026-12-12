@@ -1,52 +1,50 @@
 {
-  "_comment": "Three workflows, because a tracker binds one workflow to a container and a container is usually a repository. The chain (build) is the flow that edits code, so it gets a project per repository. Explore and research are questions ABOUT repositories, so each owns one shared project and the card names the repository it is about. Mixing them into one graph produced a twenty-column board carrying three unrelated subjects.",
-  "workflow": "stelow",
-  "workflows": [
-    {
-      "id": "stelow",
-      "kind": "chain",
-      "intent": "feature",
-      "projects": "repo",
-      "why": "one idea carried to shipped code; per repository because it edits code"
+  "_comment": "Which skills each Multica agent carries. Declared, not derived: the host has no stage model to read any more.",
+  "agents": {
+    "research": {
+      "instructions": "research-runner.md",
+      "skills": [
+        "stelow-product-discovery",
+        "stelow-product-job-to-be-done",
+        "stelow-product-audience-market",
+        "stelow-product-multi-method-market-analysis",
+        "stelow-product-opportunity-mapping",
+        "stelow-product-solutions",
+        "stelow-product-scope-mapping",
+        "stelow-product-offer",
+        "stelow-product-pricing",
+        "stelow-product-paywall",
+        "stelow-product-promotions",
+        "stelow-product-business-models",
+        "stelow-product-viable-business",
+        "stelow-product-launch-validation",
+        "stelow-product-manual-process",
+        "stelow-product-health",
+        "stelow-product-trust-building",
+        "stelow-product-marketplace-playbook",
+        "stelow-product-open-source",
+        "stelow-product-ads",
+        "stelow-product-evolutionary-principles"
+      ]
     },
-    {
-      "id": "stelow-explore",
-      "kind": "loose",
-      "board": "explore",
-      "project": "Explore",
-      "why": "one stage skill applied to something that already exists; shared across repositories"
-    },
-    {
-      "id": "stelow-research",
-      "kind": "loose",
-      "board": "research",
-      "project": "Research",
-      "why": "one product skill on one decision; shared across repositories"
+    "explore": {
+      "instructions": "explore-runner.md",
+      "skills": [
+        "stelow-workflow-codebase-critique",
+        "stelow-workflow-plan-critique",
+        "stelow-workflow-execution-critique",
+        "stelow-workflow-ux-critique",
+        "stelow-workflow-architecture-contrast",
+        "stelow-workflow-architecture-alternatives",
+        "stelow-workflow-interface-contrast",
+        "stelow-workflow-interface-alternatives",
+        "stelow-workflow-shape-up",
+        "stelow-workflow-tech-planning",
+        "stelow-workflow-scope-executor",
+        "stelow-workflow-testing-ai-code",
+        "stelow-workflow-testing-execution",
+        "stelow-workflow-coding-standards"
+      ]
     }
-  ],
-  "tracks": [
-    {
-      "id": "build",
-      "kind": "chain",
-      "workflow": "stelow",
-      "entry": "intake",
-      "why": "one idea carried to shipped code"
-    },
-    {
-      "id": "explore",
-      "kind": "loose",
-      "board": "explore",
-      "workflow": "stelow-explore",
-      "entry": "bucket",
-      "why": "one stage skill applied to something that already exists"
-    },
-    {
-      "id": "research",
-      "kind": "loose",
-      "board": "research",
-      "workflow": "stelow-research",
-      "entry": "bucket",
-      "why": "one product skill on one decision"
-    }
-  ]
+  }
 }

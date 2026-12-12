@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "_comment": "stelow pin (a commit, never a branch) and the multica defaults every agent inherits.",
   "stelow": {
     "repo": "calionauta/stelow",
     "ref": "1c2c042213da38237582d79579205f908eb89fe8",
@@ -8,30 +9,13 @@
   "multica": {
     "bin": "multica",
     "workspace_id": "",
-    "project_id": "",
     "runtime_id": "",
     "model": "",
     "thinking_level": ""
-  },
-  "defaults": {
-    "intent": "feature",
-    "gates": "human",
-    "workflow_prefix": "stelow"
   },
   "agents": {
     "name_prefix": "stelow",
     "permission": "private",
     "description_suffix": "(stelow)"
-  },
-  "migrate": {
-    "_comment": "Passed as --map old=new when switching a live project. Opt-in via --migrate.",
-    "backlog": "todo",
-    "in_progress": "framing",
-    "in_review": "verify",
-    "blocked": "framing"
-  },
-  "human": {
-    "member_id": "",
-    "_comment": "Member who owns a parked card when an agent opened it. Usually empty: a card's creator is the owner."
   }
 }

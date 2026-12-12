@@ -4,6 +4,31 @@ All notable changes to this repository are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses
 `0.x` versions while the host contract is still settling.
 
+## [0.12.0] - 2026-12-12
+
+### Changed
+
+- **This repo is an installer now, not a provisioner.** It built three workflows,
+  eleven status columns per workflow, gates and hand-offs — a copy of a state
+  machine `calionauta/stelow` deleted in its #142. The copy is what broke 0.11.4:
+  the model it read at `ref: main` no longer existed. `bin/stelow-host` keeps
+  `plan`/`apply`/`verify`/`status` and does one thing: import the pinned skills
+  and give each agent the skills `config/install.json` names.
+- **Removed:** `boards/`, `stages/`, `config/columns.json`, `docs/` (four model
+  documents), the `sync` command and its cache, and `stelow.lock.json`. The pin
+  lives in `config/host.json` and is a commit, so there is nothing to sync.
+- **The suite is 22 tests against a fake workspace**, rewritten around the plan
+  rather than the model: idempotency, dropping a skill the config stopped naming,
+  refusals for an empty skill list, a duplicate skill, a missing pin, an ambiguous
+  `skill list` payload, and an import that does not register. Three tests pin the
+  CLI arguments themselves, which is what caught the update path passing a name
+  where the CLI takes an id.
+
+### Fixed
+
+- `agent update` was addressed by name and would have raised instead of updating;
+  it now takes the id from `agent list`.
+
 ## [0.11.4] - 2026-12-12
 
 ### Fixed

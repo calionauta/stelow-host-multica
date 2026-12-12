@@ -1,91 +1,68 @@
 # stelow-host-multica
 
-Provision **stelow** onto a [Multica](https://multica.ai) workspace with the
+Install **stelow**'s skills onto a [Multica](https://multica.ai) workspace with the
 `multica` CLI.
 
-**What this is:** a provisioner. No runtime, no daemon, no UI. Every write is a
-`multica` CLI call; `bin/stelow-host plan` prints them before anything happens.
+**What this is:** an installer. No runtime, no daemon, no UI, no opinion about your
+board. Every write is a `multica` CLI call; `bin/stelow-host plan` prints them
+before anything happens.
 
 ## Install it on a workspace (read this first)
 
 Prerequisites: `python3` (stdlib only), an authenticated `multica` binary on
-`PATH`, and `MULTICA_WORKSPACE_ID` + `MULTICA_RUNTIME_ID` in the environment
-(`multica workspace list` / `multica runtime list`, or the `workspace_id` /
-`runtime_id` keys in `config/host.json` — env wins). The runtime must be online
+`PATH` or `MULTICA_BIN`, and a runtime id (`multica runtime list`, or
+`multica.runtime_id` in `config/host.json` — env wins). The runtime must be online
 and the account must own the workspace.
 
 ```bash
-python3 bin/stelow-host sync                  # pin stages.yaml + catalogs + transitions
-python3 bin/stelow-host board                 # validate board declarations, no network
-python3 bin/stelow-host doctor --offline      # environment and pin, no network
-python3 bin/stelow-host plan --all-workflows   # what would change; no writes
-python3 bin/stelow-host install --check        # does the live workspace match?
-python3 bin/stelow-host install                # converge skills, agents, 3 workflows, projects
-python3 bin/stelow-host verify --all-workflows # exit 1 on drift
+cp config/host.json config/host.local.json   # gitignored: your ids
+python3 bin/stelow-host plan                 # what would change; no writes
+python3 bin/stelow-host apply                # converge skills + agents
+python3 bin/stelow-host verify               # exit 1 on drift
+python3 bin/stelow-host status               # one-screen summary
 ```
 
-`install` converges three workflows and binds each to its project:
+Success looks like `verify` printing `ok: workspace matches config`, and `plan`
+showing `skills to import: 0`.
 
-| workflow | columns | project |
-|---|---|---|
-| `stelow` | the chain from `stages.yaml` (11 for `feature`) + `todo`/`done` | one per repository |
-| `stelow-explore` | `bucket` → `doing` → `review` (+`done`) | shared **Explore**, 14 skills |
-| `stelow-research` | same | shared **Research**, 21 skills |
+Failure modes worth knowing: a `skill import` that does not register means the
+skill name or the pin is wrong, and the tool names the URL it tried. A missing
+`runtime_id` refuses agent creation instead of creating an agent nothing can run.
+An ambiguous `skill list` payload refuses to guess, because guessing `[]` would
+duplicate every skill on the next run.
 
-Success looks like: `install --check` printing `OK` for every workflow and every
-project, `doctor` ending in `all checks passed`, and `plan --all-workflows`
-showing every stelow skill as `already present`. A lane card is created with
-`ask`; a build card is a normal Multica issue moved into `intake`.
+## What lives where
 
-Failure modes worth knowing: a project bound to the wrong workflow (`--check`
-says `expected stelow-explore`), a status key that does not slugify from its
-label (`load_groups` refuses), and an agent missing a skill its columns own
-(`doctor` names it).
-
-## Commands
-
-```bash
-python3 bin/stelow-host sync                    # pin stages.yaml + catalog + transitions
-python3 bin/stelow-host doctor                  # env, pin, ownership, back-edges, stalled cards
-python3 bin/stelow-host plan --intent X         # intended state; no writes
-python3 bin/stelow-host apply --intent X        # converge the chain (idempotent)
-python3 bin/stelow-host install [--check]       # every workflow + project binding
-python3 bin/stelow-host verify --all-workflows  # exit 1 on drift
-python3 bin/stelow-host ask explore|research "<question>" [--skill NAME]
-python3 bin/stelow-host card <issue>            # what a card kept, and where it stopped
-python3 bin/stelow-host park <issue> --why "text"  # label, assignee and wakeup for a card that waits on a person
-python3 bin/stelow-host human [name]           # list the workspace members, or choose who owns the gates
-python3 tests/run.py                            # the suite, no network
-```
-
-`doctor --offline` skips the network and live-workspace checks.
+| path | what it is |
+|---|---|
+| `config/host.json` | the pin (a commit), multica defaults, agent naming |
+| `config/install.json` | which agent carries which skills, and its instructions file |
+| `agents/_adapter.md` | how to use a stelow skill; prepended to every agent |
+| `agents/*.md` | agent identity, one file per agent |
+| `bin/stelow-host` | `plan`, `apply`, `verify`, `status` |
+| `tests/run.py` | the suite; a fake workspace, plus a witness for the CLI arguments |
 
 ## Rules
 
-- **Three agents for the chain: `plan`, `build`, `review`** — plus one runner per
-  lane (`explore-runner`, `research-runner`). Stages that share an author share
-  an agent; only the gates get a separate one, because a gate is cross-checking
-  and a reviewer must not share the instincts of whoever produced the work. Do
-  not add an agent without a reason that survives that sentence.
-- **Never copy the stage list, the intent routes, or the stage→skill ownership
-  into this repo.** The first two come from the pinned `stages.yaml`, the third
-  from the pinned `stage-catalog.json` (digests in `stelow.lock.json`). A stage
-  with no column, or owned by a skill its agent does not load, must fail.
-- **Every step names the skills it runs.** `build_steps` renders
-  `## Skills this step runs` from `column_skills()`; a step that describes its
-  work without naming the skill makes the agent search for it or improvise.
-  `tests/run.py` fails when that block disappears.
-- **Never invent a status key.** A column's key must slugify from its `label`
-  (Multica derives one from the other at create time; a mismatch breaks every
-  later update). `load_groups` enforces this.
-- **Never invent a back-edge.** Where a rejected stage sends the run is in the
-  pinned `transitions.md`; `flow_gaps` compares the board against it.
-- **The column is the contract.** Column behavior lives in `stages/columns.md`
-  and agent identity in `agents/`; do not describe stelow stages anywhere else.
-  Lane behavior lives in `boards/*.json`, and a board file nobody declares in
-  `config/install.json` fails the suite.
-- Do not put host-specific policy into stelow skills — that is what
-  `agents/_adapter.md` and `boards/*.json#instructions` are for.
-- `plan` before `apply`. No dependency may be added: python3 stdlib + the
-  `multica` binary only.
-- **English only**, in code, docs, commit messages and agent instructions.
+- **The pin is a commit.** A branch re-imports different bytes on every run and
+  nobody sees it. Moving the pin is a one-line, reviewable change.
+- **A skill already present is left alone.** `apply --refresh` is the deliberate
+  act of re-importing; without it, applying twice writes nothing.
+- **The config is authoritative.** An agent carrying a skill the config no longer
+  names gets it dropped, and `verify` says so before `apply` does it.
+- **No hidden state.** The tool writes nothing outside the workspace and the tests
+  use a temp dir; there is no cache, no lock file, and nothing to sync.
+- **Refusals name the fix.** Exit 2 is a call that failed or a config that cannot
+  be honoured, always with the path or the URL in the message.
+
+## Tests
+
+```bash
+python3 tests/run.py     # 22 tests, no network, no CLI
+```
+
+The suite drives a fake workspace: it proves the plan is right and that the writes
+are the ones the plan promised. It cannot prove a real workspace accepts them, so
+the CLI arguments have their own test — a renamed flag fails there instead of on
+the first real `apply` (that is how the update path was caught passing a name
+where the CLI takes an id).
