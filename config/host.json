@@ -2,7 +2,7 @@
   "version": 1,
   "stelow": {
     "repo": "calionauta/stelow",
-    "ref": "main",
+    "ref": "1c2c042213da38237582d79579205f908eb89fe8",
     "skill_root": "skills"
   },
   "multica": {

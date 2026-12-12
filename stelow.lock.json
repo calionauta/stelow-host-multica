@@ -1,6 +1,6 @@
 {
-  "catalog_sha256": "566eb71cd5fdc5737e8b5b7e246663bc558ad07dd5778a3ef67ea0e88a13d4d8",
-  "fetched_at": "2026-11-15T13:35:45Z",
+  "catalog_sha256": "1695692b92a423277c069d1cbc16a2c593bd3c68a3a7c05e61e0ab440a3d2a7d",
+  "fetched_at": "2026-12-12T21:46:59Z",
   "owners": {
     "architecture": "stelow-workflow-orchestrator",
     "audit": "stelow-workflow-execution-critique",
@@ -21,7 +21,7 @@
     "triage": "stelow-workflow-orchestrator",
     "verification": "stelow-workflow-testing-execution"
   },
-  "ref": "main",
+  "ref": "1c2c042213da38237582d79579205f908eb89fe8",
   "rejects": {
     "architecture": {
       "next": [
@@ -189,6 +189,6 @@
     }
   },
   "repo": "calionauta/stelow",
-  "stages_sha256": "ae95393e8aed5c0e45820a110944b94729bcec558acd26043ade7a15c3ea77d0",
+  "stages_sha256": "3da2690d698ffcd4a40b6cee8a11635eafe123ab7c93f15fc772953d9086caa5",
   "transitions_sha256": "5842f15052b44f51876e38358882341eef30b00a8f0d60abce8f9205c8e1d96c"
 }
